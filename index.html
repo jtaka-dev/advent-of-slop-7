@@ -3,20 +3,50 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
+    <title>Japanese Garden · Advent of AI Slop</title>
+    <meta
+      name="description"
+      content="A pocket Japanese garden. Drag in trees and plants, watch them grow through day, night and the seasons, while koi, deer, birds and fireflies pass by. Made for Advent of AI Slop, December 2026."
+    />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
+    <meta property="og:title" content="Japanese Garden — Advent of AI Slop" />
+    <meta
+      property="og:description"
+      content="Drag in trees and plants, watch them grow through day, night and the seasons. Koi, deer and fireflies visit a garden that never stops growing."
+    />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./src/style.css" />
     <script type="module" src="./src/badge.ts"></script>
     <script type="module" src="./src/main.ts"></script>
   </head>
   <body>
     <!-- day: the day of December this was made for, 1 to 24. name: the title of that day. -->
-    <advent-badge day="1" name="Living fishtank"></advent-badge>
-    <main id="app"></main>
+    <advent-badge day="7" name="Seasonal foliage"></advent-badge>
+    <main id="app">
+      <canvas
+        id="garden"
+        aria-label="A Japanese garden. Drag plants from the tray at the bottom into the garden."
+      ></canvas>
+      <div id="time-panel" class="panel">
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause time" aria-label="Pause time">❚❚</button>
+        <span class="lbl">time</span>
+        <input id="speed" type="range" min="0.05" max="3" step="0.01" value="0.25" aria-label="Speed of time" />
+        <span id="clock">Day 1 · 00:00</span>
+      </div>
+      <div id="hint">
+        Drag a plant into the garden · or click one, then click the ground · right-click or long-press a plant to
+        remove it
+      </div>
+      <div id="palette" class="panel" aria-label="Plant tray"></div>
+      <div id="corner" class="panel">
+        <button id="btn-sound" class="icon-btn" type="button" title="Sound on" aria-label="Sound on"></button>
+        <button id="btn-clear" class="icon-btn" type="button" title="Clear the garden" aria-label="Clear the garden">
+          Clear
+        </button>
+      </div>
+      <div id="toast" role="status"></div>
+    </main>
   </body>
 </html>

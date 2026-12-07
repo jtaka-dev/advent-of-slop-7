@@ -1,29 +1,37 @@
-# My Advent of AI Slop entry
+# Japanese Garden
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+A pocket Japanese garden you plant by hand: drag trees and plants out of the tray and into
+the soil, then watch them grow while the day turns to night and the year turns to seasons.
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+- **Eight plants** — cherry, maple, pine, plum, bamboo, azalea, reeds and lotus — each drawn
+  in code from its own seed and grown at its own pace. Drag one into the garden, or click it
+  and click the ground; right-click (or long-press) a plant to remove it. The lotus insists
+  on the pond.
+- **Time you control**: pause the clock or drag the slider from a slow morning to a rushing
+  year. The sky, the light, the shadows and the weather all follow it.
+- **Four seasons**: blossom and drifting petals in spring, lotus flower and deep green in
+  summer, red maple and falling leaves in autumn, snow, bare branches and a withered lotus in
+  winter.
+- **Wildlife**: koi circle the pond, bird flocks cross the sky, a deer wanders the lawn and
+  sometimes stops to graze, butterflies dance by day and fireflies blink by night.
+- **Sound** is synthesised in the browser — wind, an occasional bell, birdsong — and the
+  speaker button mutes it.
+- **Your garden is saved** in the browser, so it is still standing when you come back.
 
-## Publishing
+## Sources
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+None. Every picture is drawn on a `<canvas>` from code and every sound is synthesised with
+the Web Audio API, so the page loads no images, fonts or audio files at all.
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+## How it was made
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
-
-## More
-
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
-
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
+- Model: Qwen4-35B-A3B, run through LM Studio.
+- Agent: omp (this session built the garden in one go, checking it in a headless browser as
+  it went).
+- Tokens: the harness does not expose the session's token spend to the agent, so none are
+  recorded here.
+- The rest is TypeScript on a single canvas — about 2,500 lines with no runtime
+  dependencies; Vite and TypeScript are the only packages.
 
 ```sh
 pnpm install
