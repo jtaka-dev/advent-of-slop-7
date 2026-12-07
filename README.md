@@ -26,7 +26,7 @@ the Web Audio API, so the page loads no images, fonts or audio files at all.
 
 ## How it was made
 
-- Model: Qwen4-35B-A3B, run through LM Studio.
+- Model: Qwen4-35B-A3B, run through llama.cpp.
 - Agent: omp (this session built the garden in one go, checking it in a headless browser as
   it went).
 - Tokens: the harness does not expose the session's token spend to the agent, so none are
