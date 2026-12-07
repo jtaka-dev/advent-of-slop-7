@@ -1,8 +1,9 @@
 # Japanese Garden
 
 A pocket Japanese garden you plant by hand: drag trees and plants out of the tray and into
-the soil, then watch them grow while the day turns to night, the year turns to seasons and
-Mt. Fuji stands watch beyond the ridges.
+the soil, then watch them grow while the day turns to night, the year turns to seasons.
+Mt. Fuji stands watch beyond the ridges, a pagoda keeps the far shore, and a vermilion
+torii waits by the pond.
 
 - **Eight plants** — cherry, maple, pine, plum, bamboo, azalea, reeds and lotus — each drawn
   in code from its own seed and grown at its own pace. Drag one into the garden, or click it

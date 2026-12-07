@@ -1,5 +1,5 @@
 // Draws the whole scene, once per frame, in painterly order:
-// sky, stars, sun and moon, clouds, Mt. Fuji, mountains, birds, ground, pond, plants and deer,
+// sky, stars, sun and moon, clouds, Mt. Fuji, pagoda and ridges, birds, ground, torii, pond, plants and deer,
 // butterflies, weather, fireflies, then the night wash and the drag ghost on top.
 
 import { clamp01, css, mix, type RGB } from './color';
@@ -319,6 +319,79 @@ function drawFuji(
   ctx.lineTo(cx - halfW - 4, peakY - 8);
   ctx.closePath();
   ctx.fillStyle = css(lit(mix([248, 250, 252], sky.mid, 0.16)), 0.92);
+  ctx.fill();
+  ctx.restore();
+}
+
+// A three-tier pagoda on the far shore, its feet on the horizon line, hazed by distance.
+function drawPagoda(ctx: CanvasRenderingContext2D, layout: Layout, sky: SkyStops, light: Light): void {
+  const lit = makeLit(light);
+  const u = (layout.h * 0.17) / 120;
+  const haze = (c: RGB): RGB => lit(mix(c, sky.mid, 0.32));
+  const roof = (w: number, y: number, h: number): void => {
+    const hw = w / 2;
+    ctx.beginPath();
+    ctx.moveTo(-hw, y - 5);
+    ctx.quadraticCurveTo(0, y + 5, hw, y - 5); // eave line, tips kicked up
+    ctx.quadraticCurveTo(hw * 0.42, y - h * 0.62, 0, y - h);
+    ctx.quadraticCurveTo(-hw * 0.42, y - h * 0.62, -hw, y - 5);
+    ctx.closePath();
+    ctx.fill();
+  };
+  ctx.save();
+  ctx.translate(layout.w * 0.14, layout.horizon + 1);
+  ctx.scale(u, u);
+  ctx.fillStyle = css(haze([126, 118, 108]));
+  ctx.fillRect(-32, -9, 64, 9); // stone platform
+  const wall = css(haze([172, 94, 70]));
+  const tile = css(haze([72, 76, 94]));
+  ctx.fillStyle = wall;
+  ctx.fillRect(-21, -36, 42, 27);
+  ctx.fillRect(-17, -62, 34, 26);
+  ctx.fillRect(-13, -86, 26, 24);
+  ctx.fillStyle = tile; // roofs last, so each sits in front of the wall above it
+  roof(78, -36, 13);
+  roof(66, -62, 12);
+  roof(54, -86, 11);
+  ctx.fillStyle = css(haze([96, 88, 70])); // sorin spire with its rings
+  ctx.fillRect(-1.5, -116, 3, 30);
+  for (let i = 0; i < 3; i++) ctx.fillRect(-6 + i, -108 + i * 7, 12 - i * 2, 2);
+  ctx.restore();
+}
+
+// A vermilion torii at the pond's left bank. It is drawn before the water, so the shore
+// and surface hide its feet and the gate stands behind the pond.
+function drawTorii(ctx: CanvasRenderingContext2D, layout: Layout, lit: (c: RGB) => RGB): void {
+  const { cx, cy, rx, ry } = layout.pond;
+  const ny = (cy - ry * 0.55) / layout.h;
+  const s = scaleAt(layout, ny) * 1.75;
+  ctx.save();
+  ctx.translate(cx - rx * 0.72, cy - ry * 0.55);
+  ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(20,26,18,0.16)';
+  ctx.beginPath();
+  ctx.ellipse(0, 1, 30, 6, 0, 0, TAU);
+  ctx.fill();
+  const red = css(lit([186, 62, 46]));
+  ctx.fillStyle = red;
+  ctx.fillRect(-25, -76, 6, 76); // pillars
+  ctx.fillRect(19, -76, 6, 76);
+  ctx.fillRect(-31, -58, 62, 5); // nuki, the lower tie beam
+  ctx.fillRect(-2.5, -74, 5, 16); // gakuzuka, the centre strut
+  ctx.beginPath(); // kasagi, the top beam, sagging between kicked-up tips
+  ctx.moveTo(-36, -78);
+  ctx.quadraticCurveTo(0, -70, 36, -78);
+  ctx.lineTo(36, -73);
+  ctx.quadraticCurveTo(0, -65, -36, -73);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = css(lit([46, 42, 46])); // its black cap
+  ctx.beginPath();
+  ctx.moveTo(-38, -81);
+  ctx.quadraticCurveTo(0, -73, 38, -81);
+  ctx.lineTo(36, -78);
+  ctx.quadraticCurveTo(0, -70, -36, -78);
+  ctx.closePath();
   ctx.fill();
   ctx.restore();
 }
@@ -692,9 +765,11 @@ export function render(ctx: CanvasRenderingContext2D, inp: RenderInput): void {
   drawFuji(ctx, layout, sky, light, m);
   drawRidge(ctx, assets.ridgeFar, layout, css(lit(mix(sky.mid, [116, 134, 168], 0.6)), 0.9), css(lit(mix(sky.mid, [150, 160, 185], 0.45)), 0.9));
   drawRidge(ctx, assets.ridgeNear, layout, css(lit(mix(sky.mid, [86, 110, 100], 0.62)), 0.95), css(lit(mix(sky.mid, [120, 140, 120], 0.4)), 0.95));
+  drawPagoda(ctx, layout, sky, light);
   for (const b of w.birds) drawBird(ctx, b, lit, time);
 
   drawGround(ctx, assets, layout, light, m, sky);
+  drawTorii(ctx, layout, lit);
   drawPond(ctx, layout, light, m, sky);
 
   // Everything under the water surface, clipped to the pond.
