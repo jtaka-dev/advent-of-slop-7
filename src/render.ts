@@ -1,5 +1,5 @@
 // Draws the whole scene, once per frame, in painterly order:
-// sky, stars, sun and moon, clouds, mountains, birds, ground, pond, plants and deer,
+// sky, stars, sun and moon, clouds, Mt. Fuji, mountains, birds, ground, pond, plants and deer,
 // butterflies, weather, fireflies, then the night wash and the drag ghost on top.
 
 import { clamp01, css, mix, type RGB } from './color';
@@ -251,6 +251,76 @@ function drawClouds(
       ctx.fill();
     }
   }
+}
+
+// Mt. Fuji on the far horizon: a broad, gentle cone with a notched summit and a snow cap,
+// drawn before the ridges so they overlap its feet.
+function drawFuji(
+  ctx: CanvasRenderingContext2D,
+  layout: Layout,
+  sky: SkyStops,
+  light: Light,
+  m: SeasonMix,
+): void {
+  const lit = makeLit(light);
+  const cx = layout.w * 0.4;
+  const H = layout.h * 0.3;
+  const halfW = Math.min(layout.w * 0.26, H * 2.1);
+  const peakY = layout.horizon - H;
+  const rim = halfW * 0.1; // half-width of the crater rim
+  const dip = H * 0.03; // depth of the notch between the rims
+
+  const cone = (): void => {
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW, layout.horizon);
+    ctx.bezierCurveTo(
+      cx - halfW * 0.55,
+      layout.horizon - H * 0.14,
+      cx - rim * 2.6,
+      peakY + H * 0.14,
+      cx - rim,
+      peakY,
+    );
+    ctx.quadraticCurveTo(cx, peakY + dip * 2, cx + rim, peakY);
+    ctx.bezierCurveTo(
+      cx + rim * 2.6,
+      peakY + H * 0.14,
+      cx + halfW * 0.55,
+      layout.horizon - H * 0.14,
+      cx + halfW,
+      layout.horizon,
+    );
+    ctx.closePath();
+  };
+
+  const body = ctx.createLinearGradient(0, peakY, 0, layout.horizon);
+  body.addColorStop(0, css(lit(mix(sky.mid, [108, 126, 164], 0.5)), 0.95));
+  body.addColorStop(1, css(lit(mix(sky.mid, [172, 182, 204], 0.6)), 0.9));
+  ctx.fillStyle = body;
+  cone();
+  ctx.fill();
+
+  // Snow cap: white down to a ragged snow line, which sits lower in winter.
+  ctx.save();
+  cone();
+  ctx.clip();
+  const snowY = peakY + H * (0.42 - 0.14 * m.winter);
+  const jag = H * 0.05;
+  const rng = mulberry32(0x5eed);
+  const steps = 9;
+  ctx.beginPath();
+  ctx.moveTo(cx - halfW - 4, snowY + jag);
+  for (let i = 1; i <= steps; i++) {
+    const x = cx - halfW - 4 + ((halfW * 2 + 8) * i) / steps;
+    const low = i % 2 === 0;
+    ctx.lineTo(x, snowY + (low ? jag : -jag) * (0.55 + rng() * 0.75));
+  }
+  ctx.lineTo(cx + halfW + 4, peakY - 8);
+  ctx.lineTo(cx - halfW - 4, peakY - 8);
+  ctx.closePath();
+  ctx.fillStyle = css(lit(mix([248, 250, 252], sky.mid, 0.16)), 0.92);
+  ctx.fill();
+  ctx.restore();
 }
 
 function drawRidge(
@@ -619,6 +689,7 @@ export function render(ctx: CanvasRenderingContext2D, inp: RenderInput): void {
   drawStars(ctx, assets, light, time);
   drawSunMoon(ctx, layout, light, w.hours);
   drawClouds(ctx, assets, layout, sky, light, time);
+  drawFuji(ctx, layout, sky, light, m);
   drawRidge(ctx, assets.ridgeFar, layout, css(lit(mix(sky.mid, [116, 134, 168], 0.6)), 0.9), css(lit(mix(sky.mid, [150, 160, 185], 0.45)), 0.9));
   drawRidge(ctx, assets.ridgeNear, layout, css(lit(mix(sky.mid, [86, 110, 100], 0.62)), 0.95), css(lit(mix(sky.mid, [120, 140, 120], 0.4)), 0.95));
   for (const b of w.birds) drawBird(ctx, b, lit, time);
